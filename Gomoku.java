@@ -18,7 +18,7 @@ public class Gomoku extends Application {
     private int winRequirement;
     private int boardHeight;
     private int boardWidth;
-    private GameLogic gameLogic = new GameLogic();
+    private final GameLogic gameLogic = new GameLogic();
     private Button[][] displayPieces;
     private int[][] internalPieces;
     private Scene scene;
@@ -27,7 +27,6 @@ public class Gomoku extends Application {
     private Background emptySpace = new Background(new BackgroundFill(Color.GREEN, CornerRadii.EMPTY, new Insets(0.5)));
     private Background blackPiece = new Background(new BackgroundFill(Color.GREEN, CornerRadii.EMPTY, new Insets(0.5)), new BackgroundFill(Color.BLACK, new CornerRadii(20), new Insets(0.5)));
     private Background whitePiece = new Background(new BackgroundFill(Color.GREEN, CornerRadii.EMPTY, new Insets(0.5)), new BackgroundFill(Color.WHITE, new CornerRadii(20), new Insets(0.5)));
-    private String[] directions = {"north", "south", "west", "east", "southeast", "northwest", "southwest", "northeast"};
     private TextField gameMessageTextField = new TextField("");
 
     public void start(Stage primaryStage) {
