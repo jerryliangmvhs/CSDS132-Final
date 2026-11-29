@@ -126,18 +126,16 @@ public class Gomoku extends Application {
 
     public void displayWinner (boolean turn) {
         if(turn) {
-            getGameMessageTextField().setText("white won. game over.");
+            getGameMessageTextField().setText("White won! Game Over.");
         }
         else{
-            getGameMessageTextField().setText("black won. game over.");
+            getGameMessageTextField().setText("Black won! Game over.");
         }
     }
-    
 
     public boolean matchingBackgrounds (Button piece1, Button piece2) {
         return piece1.getBackground().equals(piece2.getBackground());
     }
-    
 
     private class GameMove implements EventHandler<ActionEvent> {
         private int buttonRow;
@@ -165,7 +163,7 @@ public class Gomoku extends Application {
                     internalPieces[buttonRow][buttonCol] = 2;
                 }
             }
-            if(isValidMove(buttonClicked)){
+            if(isValidMove()){
                 if(internalPieces[buttonRow][buttonCol] == 1){
                     buttonClicked.setBackground(blackPiece);
                 }
@@ -177,14 +175,14 @@ public class Gomoku extends Application {
 
         }
 
-        public boolean isValidMove(Button button){
+        public boolean isValidMove(){
             if(gameLogic.hasThreeThree(getInternalPieces(), buttonRow, buttonCol, getWinRequirement()) && !getGameEnded()){
-                getGameMessageTextField().setText("three three detected.");
+                getGameMessageTextField().setText("A Three Three has been detected. Your piece has been removed; put your piece somewhere else.");
                 internalPieces[buttonRow][buttonCol] = 0;
                 return false;
             }
             else if(gameLogic.hasFourFour(getInternalPieces(), buttonRow, buttonCol, getWinRequirement()) && !getGameEnded()){
-                getGameMessageTextField().setText("four four detected.");
+                getGameMessageTextField().setText("A Four Four has been detected. Your piece has been removed; put your piece somewhere else.");
                 internalPieces[buttonRow][buttonCol] = 0;
                 return false;
             }
@@ -192,6 +190,9 @@ public class Gomoku extends Application {
                 setGameEnded(true);
                 displayWinner(previousTurn);
                 return true;
+            }
+            else{
+                getGameMessageTextField().setText("");
             }
             return true;
         }
