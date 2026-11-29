@@ -18,7 +18,9 @@ public class Gomoku extends Application {
     private int winRequirement;
     private int boardHeight;
     private int boardWidth;
-    private Button[][] pieces;
+    private GameLogic gameLogic = new GameLogic();
+    private Button[][] displayPieces;
+    private int[][] internalPieces;
     private Scene scene;
     private BorderPane gui;
     private GridPane board;
@@ -32,20 +34,22 @@ public class Gomoku extends Application {
         setBoardHeight(19);
         setBoardWidth(19);
         setWinRequirement(5);
-        pieces = new Button[getBoardHeight()][getBoardWidth()];
+        displayPieces = new Button[getBoardHeight()][getBoardWidth()];
+        internalPieces = new int[getBoardHeight()][getBoardWidth()];
         gui = new BorderPane();
         board = new GridPane();
         gameMessageTextField.setEditable(false);
 
-        for(int row = 0; row < pieces.length; row++) {
-            for(int col = 0; col < pieces[row].length; col++) {
-                pieces[row][col] = new Button();
-                pieces[row][col].setMinSize(10,10);
-                pieces[row][col].setPrefSize(30,30);
-                pieces[row][col].setMaxSize(50,50);
-                pieces[row][col].setBackground(emptySpace);
-                pieces[row][col].setOnAction(new GameMove(row,col));
-                board.add(pieces[row][col],col+1,row+1);
+        for(int row = 0; row < displayPieces.length; row++) {
+            for(int col = 0; col < displayPieces[row].length; col++) {
+                internalPieces[row][col] = 0;
+                displayPieces[row][col] = new Button();
+                displayPieces[row][col].setMinSize(10,10);
+                displayPieces[row][col].setPrefSize(30,30);
+                displayPieces[row][col].setMaxSize(50,50);
+                displayPieces[row][col].setBackground(emptySpace);
+                displayPieces[row][col].setOnAction(new GameMove(row,col));
+                board.add(displayPieces[row][col],col+1,row+1);
             }
         }
 
@@ -87,8 +91,12 @@ public class Gomoku extends Application {
         this.boardWidth = boardWidth;
     }
 
-    public Button[][] getPieces() {
-        return pieces;
+    public Button[][] getDisplayPieces() {
+        return displayPieces;
+    }
+    
+    public int[][] getInternalPieces() {
+        return internalPieces;
     }
 
     public int getWinRequirement() {
@@ -114,28 +122,7 @@ public class Gomoku extends Application {
     public TextField getGameMessageTextField() {
         return gameMessageTextField;
     }
-
-    public boolean hasExactConsecutiveTiles(Button[][] pieces, int row, int col, int targetStreak) {
-        for(int i = 0; i < directions.length; i+=2) {
-            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak){
-
-                if(!hasOverline(pieces,row,col,targetStreak+1)){
-                    return true;
-                }
-
-            }
-        }
-        return false;
-    }
-
-    public boolean hasOverline(Button[][] pieces, int row, int col, int targetStreak) {
-        for(int i = 0; i < directions.length; i+=2) {
-            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak){
-                return true;
-            }
-        }
-        return false;
-    }
+    
 
     public void displayWinner (boolean turn) {
         if(turn) {
@@ -145,203 +132,12 @@ public class Gomoku extends Application {
             getGameMessageTextField().setText("black won. game over.");
         }
     }
-
-    public boolean hasFourFour(Button[][] pieces, int row, int col, int targetStreak) {
-        int numberOfFours = 0;
-        for(int i = 0; i < directions.length; i+=2) {
-            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak - 1){
-                numberOfFours ++;
-            }
-        }
-        if(numberOfFours >= 2){
-            return true;
-        }
-        return false;
-    }
-
-    public boolean hasThreeThree(Button[][] pieces, int row, int col, int targetStreak) {
-        int numberOfOpenThrees = 0;
-        for(int i = 0; i < directions.length; i+=2) {
-            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak - 2){
-                if(isOpen(pieces,row,col,directions[i]) && isOpen(pieces,row,col,directions[i+1])){
-                    numberOfOpenThrees ++;
-                }
-            }
-        }
-        if(numberOfOpenThrees >= 2){
-            return true;
-        }
-        return false;
-    }
+    
 
     public boolean matchingBackgrounds (Button piece1, Button piece2) {
         return piece1.getBackground().equals(piece2.getBackground());
     }
-
-    public int numberInLine(Button[][] pieces, int row, int col, String direction){
-        int numberInLine = 0;
-        Button referencePiece = pieces[row][col];
-
-        if(direction.equals("west")){
-            for(int colPointer = col; colPointer >= 0 && matchingBackgrounds(referencePiece,pieces[row][colPointer]); colPointer--){
-                numberInLine++;
-            }
-        }
-        else if(direction.equals("southwest")){
-            int rowPointer = row;
-            int colPointer = col;
-
-            while(rowPointer < pieces.length && colPointer >= 0 && matchingBackgrounds(referencePiece,pieces[rowPointer][colPointer])){
-                numberInLine++;
-                rowPointer++;
-                colPointer--;
-            }
-        }
-        else if(direction.equals("south")){
-            for(int rowPointer = row; rowPointer < pieces.length && matchingBackgrounds(referencePiece,pieces[rowPointer][col]); rowPointer++){
-                numberInLine++;
-            }
-        }
-        else if(direction.equals("southeast")){
-            int rowPointer = row;
-            int colPointer = col;
-
-            while(rowPointer < pieces.length && colPointer < pieces[row].length && matchingBackgrounds(referencePiece,pieces[rowPointer][colPointer])){
-                numberInLine++;
-                rowPointer++;
-                colPointer++;
-            }
-        }
-        else if(direction.equals("east")){
-            for(int colPointer = col; colPointer < pieces[row].length && matchingBackgrounds(referencePiece,pieces[row][colPointer]); colPointer++){
-                numberInLine++;
-            }
-        }
-        else if(direction.equals("northeast")){
-            int rowPointer = row;
-            int colPointer = col;
-
-            while(rowPointer >= 0 && colPointer < pieces[row].length && matchingBackgrounds(referencePiece,pieces[rowPointer][colPointer])){
-                numberInLine++;
-                rowPointer--;
-                colPointer++;
-            }
-        }
-        else if(direction.equals("north")){
-            for(int rowPointer = row; rowPointer >=0 && matchingBackgrounds(referencePiece,pieces[rowPointer][col]); rowPointer--){
-                numberInLine++;
-            }
-        }
-        else if(direction.equals("northwest")){
-            int rowPointer = row;
-            int colPointer = col;
-
-            while(rowPointer >= 0 && colPointer >= 0 && matchingBackgrounds(referencePiece,pieces[rowPointer][colPointer])){
-                numberInLine++;
-                rowPointer--;
-                colPointer--;
-            }
-        }
-        return numberInLine;
-    }
-
-    public boolean isOpen(Button[][] pieces, int row, int col, String direction){
-        Button referencePiece = pieces[row][col];
-        if(direction.equals("north")){
-            int rowPointer = row;
-            while(rowPointer > 0 && matchingBackgrounds(pieces[rowPointer][col], referencePiece)){
-               rowPointer--;
-            }
-            if(pieces[rowPointer][col].getBackground().equals(emptySpace)){
-                return true;
-            }
-            return false;
-        }
-        else if(direction.equals("south")){
-            int rowPointer = row;
-            while(rowPointer < pieces.length - 1 && matchingBackgrounds(pieces[rowPointer][col], referencePiece)){
-                rowPointer ++;
-            }
-            if(pieces[rowPointer][col].getBackground().equals(emptySpace)){
-                return true;
-            }
-            return false;
-        }
-        else if(direction.equals("east")){
-            int colPointer = col;
-            while(colPointer < pieces[row].length - 1 && matchingBackgrounds(pieces[row][colPointer],referencePiece)){
-                colPointer ++;
-            }
-            if(pieces[row][colPointer].getBackground().equals(emptySpace)){
-                return true;
-            }
-            return false;
-        }
-        else if(direction.equals("west")){
-            int colPointer = col;
-            while(colPointer > 0 && matchingBackgrounds(pieces[row][colPointer],referencePiece)){
-                colPointer --;
-            }
-            if(pieces[row][colPointer].getBackground().equals(emptySpace)){
-                return true;
-            }
-            return false;
-        }
-        else if(direction.equals("northwest")){
-            int rowPointer = row;
-            int colPointer = col;
-
-            while(rowPointer > 0 && colPointer > 0 && matchingBackgrounds(pieces[rowPointer][colPointer],referencePiece)){
-                rowPointer--;
-                colPointer--;
-            }
-            if(pieces[rowPointer][colPointer].getBackground().equals(emptySpace)){
-                return true;
-            }
-            return false;
-        }
-        else if(direction.equals("northeast")){
-            int rowPointer = row;
-            int colPointer = col;
-
-            while(rowPointer > 0 && colPointer < pieces[rowPointer].length - 1 && matchingBackgrounds(pieces[rowPointer][colPointer],referencePiece)){
-                rowPointer--;
-                colPointer++;
-            }
-            if(pieces[rowPointer][colPointer].getBackground().equals(emptySpace)){
-                return true;
-            }
-            return false;
-        }
-        else if(direction.equals("southwest")){
-            int rowPointer = row;
-            int colPointer = col;
-
-            while(rowPointer < pieces.length - 1  && colPointer > 0 && matchingBackgrounds(pieces[rowPointer][colPointer],referencePiece)){
-                rowPointer ++;
-                colPointer --;
-            }
-            if(pieces[rowPointer][colPointer].getBackground().equals(emptySpace)){
-                return true;
-            }
-            return false;
-        }
-        else if(direction.equals("southeast")){
-            int rowPointer = row;
-            int colPointer = col;
-
-            while(rowPointer < pieces.length - 1 && colPointer < pieces[rowPointer].length - 1 && matchingBackgrounds(pieces[rowPointer][colPointer],referencePiece)){
-                rowPointer ++;
-                colPointer ++;
-            }
-            System.out.println(rowPointer + " " + colPointer);
-            if(pieces[rowPointer][colPointer].getBackground().equals(emptySpace)){
-                return true;
-            }
-            return false;
-        }
-        return false;
-    }
+    
 
     private class GameMove implements EventHandler<ActionEvent> {
         private int buttonRow;
@@ -359,36 +155,45 @@ public class Gomoku extends Application {
             previousTurn = Gomoku.this.getTurn();
             Button buttonClicked = (Button)e.getSource();
             System.out.println("Row: " + buttonRow + "Col: " + buttonCol);
+            int[][] internalPieces = Gomoku.this.getInternalPieces();
 
             if(buttonClicked.getBackground().equals(emptySpace) && !getGameEnded()){
-                if(Gomoku.this.getTurn()){
-                    buttonClicked.setBackground(whitePiece);
-                    validateMove(buttonClicked);
+                if(!Gomoku.this.getTurn()){
+                    internalPieces[buttonRow][buttonCol] = 1;
                 }
-                else if(!Gomoku.this.getTurn()){
+                else if(Gomoku.this.getTurn()){
+                    internalPieces[buttonRow][buttonCol] = 2;
+                }
+            }
+            if(isValidMove(buttonClicked)){
+                if(internalPieces[buttonRow][buttonCol] == 1){
                     buttonClicked.setBackground(blackPiece);
-                    validateMove(buttonClicked);
                 }
+                else if(internalPieces[buttonRow][buttonCol] == 2){
+                    buttonClicked.setBackground(whitePiece);
+                }
+                Gomoku.this.switchPlayer();
             }
 
         }
 
-        public void validateMove(Button button){
-            if(Gomoku.this.hasThreeThree(getPieces(), buttonRow, buttonCol, getWinRequirement()) && !getGameEnded()){
+        public boolean isValidMove(Button button){
+            if(gameLogic.hasThreeThree(getInternalPieces(), buttonRow, buttonCol, getWinRequirement()) && !getGameEnded()){
                 getGameMessageTextField().setText("three three detected.");
-                button.setBackground(emptySpace);
+                internalPieces[buttonRow][buttonCol] = 0;
+                return false;
             }
-            else if(Gomoku.this.hasFourFour(getPieces(), buttonRow, buttonCol, getWinRequirement()) && !getGameEnded()){
+            else if(gameLogic.hasFourFour(getInternalPieces(), buttonRow, buttonCol, getWinRequirement()) && !getGameEnded()){
                 getGameMessageTextField().setText("four four detected.");
-                button.setBackground(emptySpace);
+                internalPieces[buttonRow][buttonCol] = 0;
+                return false;
             }
-            else if(Gomoku.this.hasExactConsecutiveTiles(getPieces(), buttonRow, buttonCol, getWinRequirement()) && !getGameEnded()){
+            else if(gameLogic.hasExactConsecutiveTiles(getInternalPieces(), buttonRow, buttonCol, getWinRequirement()) && !getGameEnded()){
                 setGameEnded(true);
                 displayWinner(previousTurn);
+                return true;
             }
-            else{
-                Gomoku.this.switchPlayer();
-            }
+            return true;
         }
     }
 
