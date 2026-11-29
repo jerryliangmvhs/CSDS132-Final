@@ -7,7 +7,7 @@ public class GameLogic {
         for(int i = 0; i < directions.length; i += 2) {
             if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak){
 
-                if(!hasOverline(pieces,row,col,targetStreak + 1)){
+                if(!hasOverline(pieces,row,col,targetStreak)){
                     return true;
                 }
 
@@ -18,7 +18,7 @@ public class GameLogic {
 
     public boolean hasOverline(int[][] pieces, int row, int col, int targetStreak) {
         for(int i = 0; i < directions.length; i += 2) {
-            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak){
+            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak + 1){
                 return true;
             }
         }

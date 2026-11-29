@@ -39,7 +39,7 @@ public class Gomoku extends Application {
                 setBoardWidth(19);
                 setWinRequirement(Integer.parseInt(inputs.get(0)));
             }
-            else if(inputs.size() == 2 && isValidConfiguration(Integer.parseInt(inputs.get(0)),Integer.parseInt(inputs.get(1)))){
+            else if(inputs.size() == 2 && isValidConfiguration(5,Integer.parseInt(inputs.get(0)),Integer.parseInt(inputs.get(1)))){
                 setBoardHeight(Integer.parseInt(inputs.get(0)));
                 setBoardWidth(Integer.parseInt(inputs.get(1)));
                 setWinRequirement(5);
@@ -93,13 +93,6 @@ public class Gomoku extends Application {
 
     public static void main(String[] args) {
         Application.launch(args);
-    }
-
-    public boolean isValidConfiguration(int rows, int columns){
-        if(rows <= 25 && columns <= 25 && rows >= 5 && columns >= 5){
-            return true;
-        }
-        return false;
     }
 
     public boolean isValidConfiguration(int winRequirement, int rows, int columns){
@@ -195,7 +188,6 @@ public class Gomoku extends Application {
         public void handle(ActionEvent e) {
             previousTurn = Gomoku.this.getTurn();
             Button buttonClicked = (Button)e.getSource();
-            System.out.println("Row: " + buttonRow + "Col: " + buttonCol);
             int[][] internalPieces = Gomoku.this.getInternalPieces();
 
             if(buttonClicked.getBackground().equals(emptySpace) && !getGameEnded()){
