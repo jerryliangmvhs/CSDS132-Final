@@ -190,7 +190,7 @@ public class Gomoku extends Application {
                 displayWinner(previousTurn);
                 return true;
             }
-            else{
+            else if(!getGameEnded()){
                 getGameMessageTextField().setText("");
             }
             return true;
