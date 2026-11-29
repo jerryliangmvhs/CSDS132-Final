@@ -96,7 +96,7 @@ public class Gomoku extends Application {
     }
 
     public boolean isValidConfiguration(int winRequirement, int rows, int columns){
-        if(rows <= 25 && columns <= 25 && rows >= winRequirement && columns >= winRequirement){
+        if(rows <= 25 && columns <= 25 && rows >= winRequirement && columns >= winRequirement && winRequirement >= 5){
             return true;
         }
         return false;
