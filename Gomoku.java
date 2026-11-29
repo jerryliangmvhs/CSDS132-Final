@@ -10,6 +10,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
+import java.util.List;
 
 public class Gomoku extends Application {
 
@@ -30,9 +31,38 @@ public class Gomoku extends Application {
     private TextField gameMessageTextField = new TextField("");
 
     public void start(Stage primaryStage) {
-        setBoardHeight(19);
-        setBoardWidth(19);
-        setWinRequirement(5);
+        List<String> inputs = getParameters().getRaw();
+
+        try{
+            if(inputs.size() == 1 && isValidConfiguration(Integer.parseInt(inputs.get(0)),19,19)){
+                setBoardHeight(19);
+                setBoardWidth(19);
+                setWinRequirement(Integer.parseInt(inputs.get(0)));
+            }
+            else if(inputs.size() == 2 && isValidConfiguration(Integer.parseInt(inputs.get(0)),Integer.parseInt(inputs.get(1)))){
+                setBoardHeight(Integer.parseInt(inputs.get(0)));
+                setBoardWidth(Integer.parseInt(inputs.get(1)));
+                setWinRequirement(5);
+            }
+            else if(inputs.size() == 3 && isValidConfiguration(Integer.parseInt(inputs.get(0)),Integer.parseInt(inputs.get(1)), Integer.parseInt(inputs.get(2)))){
+                setWinRequirement(Integer.parseInt(inputs.get(0)));
+                setBoardHeight(Integer.parseInt(inputs.get(1)));
+                setBoardWidth(Integer.parseInt(inputs.get(2)));
+            }
+            else{
+                System.out.println("No input or unrealistic input. Starting game using default game rules...");
+                setBoardHeight(19);
+                setBoardWidth(19);
+                setWinRequirement(5);
+            }
+
+        } catch (NumberFormatException e){
+            System.out.println("Invalid parameters entered. Starting game using default game rules...");
+            setBoardHeight(19);
+            setBoardWidth(19);
+            setWinRequirement(5);
+        }
+
         displayPieces = new Button[getBoardHeight()][getBoardWidth()];
         internalPieces = new int[getBoardHeight()][getBoardWidth()];
         gui = new BorderPane();
@@ -63,6 +93,20 @@ public class Gomoku extends Application {
 
     public static void main(String[] args) {
         Application.launch(args);
+    }
+
+    public boolean isValidConfiguration(int rows, int columns){
+        if(rows <= 25 && columns <= 25 && rows >= 5 && columns >= 5){
+            return true;
+        }
+        return false;
+    }
+
+    public boolean isValidConfiguration(int winRequirement, int rows, int columns){
+        if(rows <= 25 && columns <= 25 && rows >= winRequirement && columns >= winRequirement){
+            return true;
+        }
+        return false;
     }
 
     public void switchPlayer() {
