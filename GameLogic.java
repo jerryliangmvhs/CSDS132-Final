@@ -169,46 +169,65 @@ public class GameLogic {
             }
         }
 
-        
+        //if the input direction is southeast, search diagonally down and right.
         else if(direction.equals("southeast")){
+            //set a row and column pointer to mark where to start searching (the position of the newly played piece)
             int rowPointer = row;
             int colPointer = col;
-
+            //to search diagonally down and right, both the row and column pointer will increase.
+            //the search continues as long as the piece matches the newly played piece and if the end of the board has not been reached yet.
             while(rowPointer < pieces.length && colPointer < pieces[row].length && referencePiece == pieces[rowPointer][colPointer]){
+                //if the piece matches and the end of the board has not been reached, increase the counter and advance to the next piece.
                 numberInLine++;
                 rowPointer++;
                 colPointer++;
             }
         }
 
+        //if the input direction is east, search directly to the right of the played piece.
         else if(direction.equals("east")){
+            //to search right, the columns pointer increases while the row pointer stays constant.
+            //the search continues as long as the currently searched tile has the matching piece and the loop has not reached the end of the board yet.
             for(int colPointer = col; colPointer < pieces[row].length && referencePiece == pieces[row][colPointer]; colPointer++){
+                //if the piece matches and the counter is not out of bounds, increase the counter.
                 numberInLine++;
             }
         }
 
+        //if the input direction is northeast, search diagonally up and right.
         else if(direction.equals("northeast")){
+            //set a row and column pointer to mark where to start searching (the position of the newly played piece)
             int rowPointer = row;
             int colPointer = col;
-
+            //to search diagonally up and right, the row pointer goes down (row number is lower the higher up the screen you go) while the column pointer goes up
+            //the search continues as long as the piece matches the newly played piece and if the end of the board has not been reached yet.
             while(rowPointer >= 0 && colPointer < pieces[row].length && referencePiece == pieces[rowPointer][colPointer]){
+                //if the piece matches and the end of the board has not been reached yet, increase the counter and advance to the next tile.
                 numberInLine++;
                 rowPointer--;
                 colPointer++;
             }
         }
 
+        //if the input direction is north, search straight up
         else if(direction.equals("north")){
-            for(int rowPointer = row; rowPointer >=0 && referencePiece == pieces[rowPointer][col]; rowPointer--){
+            //the row pointer goes down while the column pointer is held constant (row number is lower the further up the screen)
+            //the search continues as long as the currently searched tile has the matching piece and the loop has not reached the end of the board yet.
+            for(int rowPointer = row; rowPointer >= 0 && referencePiece == pieces[rowPointer][col]; rowPointer--){
+                //if the piece matches the newly played piece and the end of the board has not been reached yet, increase the counter.
                 numberInLine++;
             }
         }
 
+        //if the input direction is north west, search diagonally up and left.
         else if(direction.equals("northwest")){
+            //set a row and column pointer to mark where to start searching (the position of the newly played piece)
             int rowPointer = row;
             int colPointer = col;
-
+            //to search diagonally up and left, both the row and column pointer goes down.
+            //the search continues as long as the currently searched tile has the matching piece and the loop has not reached the end of the board yet.
             while(rowPointer >= 0 && colPointer >= 0 && referencePiece == pieces[rowPointer][colPointer]){
+                //if the piece matches and the end of the board has not been reached yet, increase the counter and advance to the next tile.
                 numberInLine++;
                 rowPointer--;
                 colPointer--;
