@@ -17,21 +17,35 @@ import java.util.List;
  * @author Jerry Liang
  */
 public class Gomoku extends Application {
-
+    //represents the current turn, true is black's turn, and false is white's turn
     private boolean turn = true;
+    //the state of the game, initially false because no one has won yet.
     private boolean gameEnded = false;
+    //the amount of same color pieces in a straight line needed to win
     private int winRequirement;
+    //number of rows there are on the board
     private int boardHeight;
+    //number of columns there are on the board
     private int boardWidth;
+    //game logic object to allow us to access the methods from there to validate every move
     private final GameLogic gameLogic = new GameLogic();
+    //game board of buttons visually displayed on the screen
     private Button[][] displayPieces;
+    //internal integer 2D array of the game board storing which tile and which piece occupies it (0 is empty, 1 is black, 2 is white)
     private int[][] internalPieces;
+    //game window opened on the desktop
     private Scene scene;
+    //layout that holds the board and textbox
     private BorderPane gui;
+    //grid layout that holds the display pieces
     private GridPane board;
+    //background object representing an empty space (green tile)
     private final Background emptySpace = new Background(new BackgroundFill(Color.GREEN, CornerRadii.EMPTY, new Insets(0.5)));
+    //background object representing a black piece occupying a green tile
     private final Background blackPiece = new Background(new BackgroundFill(Color.GREEN, CornerRadii.EMPTY, new Insets(0.5)), new BackgroundFill(Color.BLACK, new CornerRadii(20), new Insets(0.5)));
+    //background object representing a white piece occupying a green tile
     private final Background whitePiece = new Background(new BackgroundFill(Color.GREEN, CornerRadii.EMPTY, new Insets(0.5)), new BackgroundFill(Color.WHITE, new CornerRadii(20), new Insets(0.5)));
+    //text box displayed at the bottom of the screen to display messages to the user.
     private final TextField gameMessageTextField = new TextField("");
 
     /**
@@ -42,33 +56,59 @@ public class Gomoku extends Application {
      * primary stages.
      */
     public void start(Stage primaryStage) {
+        //obtain the inputs from the command line followed after Java Gomoku
         List<String> inputs = getParameters().getRaw();
 
+        //game configuration depends on how many values are inputted.
         try{
+            //if only one value is inputted, that will be the winning requirement.
+            //For example, java Gomoku 5 means exactly 5 in a straight line are needed to win
+            //the program will check to see if the winning requirement inputted is reasonable.
             if(inputs.size() == 1 && isValidConfiguration(Integer.parseInt(inputs.get(0)),19,19)){
+                //set the board size to the default 19 x 19
                 setBoardHeight(19);
                 setBoardWidth(19);
+                //set the win requirement to the first number entered in the command line
                 setWinRequirement(Integer.parseInt(inputs.get(0)));
             }
+            //if two values are inputted, that will set the size of the game board
+            //for example, java Gomoku 10 10 will make a board with 10 rows and 10 columns.
+            //the program will check to see if the size entered is not too big and not too small
             else if(inputs.size() == 2 && isValidConfiguration(5,Integer.parseInt(inputs.get(0)),Integer.parseInt(inputs.get(1)))){
+                //set the number of rows to the first number entered in the command line
                 setBoardHeight(Integer.parseInt(inputs.get(0)));
+                //set the number of columns to the second number entered in the command line
                 setBoardWidth(Integer.parseInt(inputs.get(1)));
+                //set the win requirement to the default 5 in a straight line
                 setWinRequirement(5);
             }
+            //if three values are inputted, that will set the winning requirement AND the board size
+            //for example, java Gomoku 6 13 13 will make a board of 13 rows and 13 columns and exactly 6 pieces in a straight line are needed to win.
+            //the program will check to ensure the board size and winning requirement don't conflict with each other.
             else if(inputs.size() == 3 && isValidConfiguration(Integer.parseInt(inputs.get(0)),Integer.parseInt(inputs.get(1)), Integer.parseInt(inputs.get(2)))){
+                //set the win requirement to the first number entered in the command line
                 setWinRequirement(Integer.parseInt(inputs.get(0)));
+                //set the number of rows to the second number entered in the command line
                 setBoardHeight(Integer.parseInt(inputs.get(1)));
+                //set the number of columns to the third number entered in the command line.
                 setBoardWidth(Integer.parseInt(inputs.get(2)));
             }
+            //if the user gives no inputs (e.g. Java Gomoku) or provides an unrealistic input (e.g. Java Gomoku 1000 10 10), the game will start in its default settings
+            //the default settings will be a 19 x 19 board and 5 in a straight line are needed to win.
             else{
+                //print out message in the console
                 System.out.println("No input or unrealistic input. Starting game using default game rules...");
+                //start the game using the default configuration of a 19 x 19 board, and 5 in a straight line are needed to win.
                 setBoardHeight(19);
                 setBoardWidth(19);
                 setWinRequirement(5);
             }
 
+        //if the user inputs are not numbers (e.g. Java Gomoku hello world), the program will catch the error.
+        //the game will tell the users in the console that the inputs are invalid, and then the game will start in its default settings.
         } catch (NumberFormatException e){
             System.out.println("Invalid parameters entered. Starting game using default game rules...");
+            //start the game using the default configuration of a 19 x 19 board, and 5 in a straight line are needed to win.
             setBoardHeight(19);
             setBoardWidth(19);
             setWinRequirement(5);
