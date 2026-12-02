@@ -245,50 +245,70 @@ public class GameLogic {
      * @return true if there is an empty space on the end of a straight line of same colored pieces in the given direction and false otherwise.
      */
     public boolean isOpen(int[][] pieces, int row, int col, String direction){
+        //stores the numerical value of the piece the player played. 1 is black and 2 is white. This is to ensure the pieces scanned in a direction match the newly played piece.
         int referencePiece = pieces[row][col];
+
+        //if the input direction is north, search straight up
         if(direction.equals("north")){
+            //to search straight up, the row pointer gets decreased starting from the row of the piece played.
             int rowPointer = row;
+            //keep searching straight upwards until the tile has the opposite piece, is empty, or the end of the board is reached.
             while(rowPointer > 0 && pieces[rowPointer][col] == referencePiece){
                 rowPointer--;
             }
-
+            //if the tile stopped at is empty, this means the group in the given direction is open
             if(pieces[rowPointer][col] == 0){
                 return true;
             }
+            //otherwise, the group is not open in the given direction either because it's at the boundary or the piece is different.
             return false;
         }
 
+        //if the input direction is south, search straight down
         else if(direction.equals("south")){
+            //to search straight down, the row pointer gets increased starting from the row of the piece played.
             int rowPointer = row;
+            //keep searching straight downwards until the tile has the opposite piece, is empty, or the end of the board is reached.
             while(rowPointer < pieces.length - 1 && pieces[rowPointer][col] == referencePiece){
                 rowPointer ++;
             }
-
+            //if the tile stopped at is empty, this means the group in the given direction is open
             if(pieces[rowPointer][col] == 0){
                 return true;
             }
+            //otherwise, the group is not open in the given direction either because its end is touching the boundary or is touching a different piece.
             return false;
         }
 
+        //if the input direction is east, search directly right
         else if(direction.equals("east")){
+            //to search directly right, the column pointer gets increased starting from the column of the piece played.
             int colPointer = col;
+            //keep searching right until the tile has the opposite piece, is empty, or the end of the board is reached.
             while(colPointer < pieces[row].length - 1 && pieces[row][colPointer] == referencePiece){
                 colPointer ++;
             }
+            //if the tile stopped at is empty, this means the group in the given direction is open
             if(pieces[row][colPointer] == 0){
                 return true;
             }
+            //otherwise, the group is not open in the given direction either because its end is touching the boundary or is touching a different piece.
             return false;
         }
 
+        //if the input direction is west, search directly left
         else if(direction.equals("west")){
+            //to search directly left, the column pointer gets decreased starting from the column of the piece played.
             int colPointer = col;
+            //keep searching left until the tile has the opposite piece, is empty, or the end of the board is reached.
             while(colPointer > 0 && pieces[row][colPointer] == referencePiece){
                 colPointer --;
             }
+            //if the tile stopped at is empty, this means the group in the given direction is open
             if(pieces[row][colPointer] == 0){
                 return true;
             }
+            //otherwise, the group is not open in the given direction either because its end is touching the boundary or is touching a different piece.
             return false;
         }
 
