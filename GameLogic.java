@@ -5,6 +5,7 @@ package Project_Final;
  * @author Jerry Liang
  */
 public class GameLogic {
+    /* Array of directions to search. Each direction next to each other in pairs are direct opposites (e.g. north and south are together, and west and east are together)*/
     private final String[] directions = {"north", "south", "west", "east", "southeast", "northwest", "southwest", "northeast"};
 
     /**
@@ -16,15 +17,21 @@ public class GameLogic {
      * @return true if there are exactly the winning amount of same color stones in a straight line and false otherwise
      */
     public boolean hasExactConsecutiveTiles(int[][] pieces, int row, int col, int targetStreak) {
+        //cycle through the array of directions.
+        //Since the array of directions have direct opposite directions next to each other, we can run them in pairs and increment the loop by two.
         for(int i = 0; i < directions.length; i += 2) {
+            //add up the number of same color stones in a straight line from the two direct opposite directions and subtract one (the starting piece is double counted)
+            //if the number of same color stones in a straight line are equal to the amount in a straight line needed to win
             if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak){
-
+                //check to see if there is an overline (the move doesn't exceed the amount in a straight line needed to win)
                 if(!hasOverline(pieces,row,col,targetStreak)){
+                    //if the move didn't result in an overline, conclude the player got the winning requirement in a straight line.
                     return true;
                 }
 
             }
         }
+        //otherwise, conclude the move did not reach the winning requirement need in a straight line
         return false;
     }
 
@@ -37,11 +44,17 @@ public class GameLogic {
      * @return true if there are more than the number of required winning amount of same color stones in a straight line
      */
     public boolean hasOverline(int[][] pieces, int row, int col, int targetStreak) {
+        //cycle through the array of directions.
+        //Since the array of directions have direct opposite directions next to each other, we can run them in pairs and increment the loop by two.
         for(int i = 0; i < directions.length; i += 2) {
+            //add up the number of same color stones in a straight line from the two direct opposite directions and subtract one (the starting piece is double counted)
+            //if the number of same color stones in a straight line exceeds the amount in a straight line needed to win
             if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak + 1){
+                //conclude the move played is an overline
                 return true;
             }
         }
+        //otherwise, conclude that the piece played did not result in exceeding the amount in a straight line needed to win
         return false;
     }
 
@@ -54,15 +67,22 @@ public class GameLogic {
      * @return true if a piece played yields at least two or more groups of one less than the amount to win in a row and false otherwise
      */
     public boolean hasFourFour(int[][] pieces, int row, int col, int targetStreak) {
+        //keep track of how many groups of one less than the amount needed to win in a straight line are created (four by default) from the piece the player played.
         int numberOfFours = 0;
+        //cycle through the array of directions.
+        //Since the array of directions have direct opposite directions next to each other, we can run them in pairs and increment the loop by two.
         for(int i = 0; i < directions.length; i += 2) {
+            //add up the number of same color stones in a straight line from the two direct opposite directions and subtract one (the starting piece is double counted)
+            //if the number of same color stones in a straight line are equal to one less than the winning amount, increase the counter.
             if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak - 1){
                 numberOfFours ++;
             }
         }
+        //if there are more than two groups of one less needed to win, in a straight line, conclude the move played is a "four-four".
         if(numberOfFours >= 2){
             return true;
         }
+        //otherwise, this move played is not a "four-four"
         return false;
     }
 
@@ -75,17 +95,25 @@ public class GameLogic {
      * @return true if the piece played results in two or more groups of two less the amount needed to win, where the ends of both groups are empty
      */
     public boolean hasThreeThree(int[][] pieces, int row, int col, int targetStreak) {
+        //make a counter of how many groups there are of two less than the amount needed to win, matching colors in a straight line
         int numberOfOpenThrees = 0;
+        //cycle through the array of directions.
+        //Since the array of directions have direct opposite directions next to each other, we can run them in pairs and increment the loop by two.
         for(int i = 0; i < directions.length; i += 2) {
+            //add up the number of same color stones in a straight line from the two direct opposite directions and subtract one (the starting piece is double counted)
+            //if the number of same color stones in a straight line are equal to two less than the winning amount, check to see if both ends of that group are empty.
             if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak - 2){
+                //if the end of the group is empty in both directions, increase the counter
                 if(isOpen(pieces,row,col,directions[i]) && isOpen(pieces,row,col,directions[i+1])){
                     numberOfOpenThrees ++;
                 }
             }
         }
+        //if there are more than two groups of two less than the amount needed to win, in a straight line and are open ended, conclude this move is a "three-three"
         if(numberOfOpenThrees >= 2){
             return true;
         }
+        //otherwise, this move is not a "three-three"
         return false;
     }
 
@@ -98,32 +126,50 @@ public class GameLogic {
      * @return the number of same color pieces there are in a straight line from a given direction starting from the placed piece.
      */
     public int numberInLine(int[][] pieces, int row, int col, String direction){
+        //make a counter of how many same color pieces are in a straight line in a given direction, starting from the position of the piece the player played.
         int numberInLine = 0;
+        //stores the numerical value of the piece the player played. 1 is black and 2 is white. This is to ensure the pieces scanned in a direction match the newly played piece.
         int referencePiece = pieces[row][col];
 
+        //[row][col] origin point (0,0) is on the top left. Increasing columns go right and Increasing rows go down.
+        //since a direction is specified, only one of the directions below will be checked.
+
+        //if the input direction is west, search left
         if(direction.equals("west")){
+            //to search left, the column pointer needs to decrease while the row searched is held constant.
+            //the search continues until the next tile in the direction is the opposite value or empty, or until we reach the end of the board
             for(int colPointer = col; colPointer >= 0 && referencePiece == pieces[row][colPointer]; colPointer--){
+                //increase the counter if the piece matches the played piece.
                 numberInLine++;
             }
         }
 
+        //if the input direction is southwest, search diagonally left and down.
         else if(direction.equals("southwest")){
+            //set a row and column pointer to mark where to start searching (the position of the newly played piece)
             int rowPointer = row;
             int colPointer = col;
-
+            //to search left and down, the columns pointer decreases, while the row counter pointer goes up
+            //the search continues until the next tile in the direction is the opposite value or empty, or until we reach the end of the board
             while(rowPointer < pieces.length && colPointer >= 0 && referencePiece == pieces[rowPointer][colPointer]){
+                //if there is a matching piece in the direction and we haven't reached the end of the board yet, advance to the next tile.
                 numberInLine++;
                 rowPointer++;
                 colPointer--;
             }
         }
 
+        //if the input direction is south, search straight down
         else if(direction.equals("south")){
+            //to search down, the row pointer goes up while the column counter is held constant.
+            //the search continues as long as the piece in the given direction matches and the end of the board is not reached yet.
             for(int rowPointer = row; rowPointer < pieces.length && referencePiece == pieces[rowPointer][col]; rowPointer++){
+                //if the piece in the current tile being searched matches the piece played, increase the counter.
                 numberInLine++;
             }
         }
 
+        
         else if(direction.equals("southeast")){
             int rowPointer = row;
             int colPointer = col;
