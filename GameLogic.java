@@ -254,6 +254,7 @@ public class GameLogic {
             int rowPointer = row;
             //keep searching straight upwards until the tile has the opposite piece, is empty, or the end of the board is reached.
             while(rowPointer > 0 && pieces[rowPointer][col] == referencePiece){
+                //advance to the tile above
                 rowPointer--;
             }
             //if the tile stopped at is empty, this means the group in the given direction is open
@@ -270,6 +271,7 @@ public class GameLogic {
             int rowPointer = row;
             //keep searching straight downwards until the tile has the opposite piece, is empty, or the end of the board is reached.
             while(rowPointer < pieces.length - 1 && pieces[rowPointer][col] == referencePiece){
+                //advance to the tile below
                 rowPointer ++;
             }
             //if the tile stopped at is empty, this means the group in the given direction is open
@@ -286,6 +288,7 @@ public class GameLogic {
             int colPointer = col;
             //keep searching right until the tile has the opposite piece, is empty, or the end of the board is reached.
             while(colPointer < pieces[row].length - 1 && pieces[row][colPointer] == referencePiece){
+                //advance to the tile to the right
                 colPointer ++;
             }
             //if the tile stopped at is empty, this means the group in the given direction is open
@@ -302,6 +305,7 @@ public class GameLogic {
             int colPointer = col;
             //keep searching left until the tile has the opposite piece, is empty, or the end of the board is reached.
             while(colPointer > 0 && pieces[row][colPointer] == referencePiece){
+                //advance to the tile to the left
                 colPointer --;
             }
             //if the tile stopped at is empty, this means the group in the given direction is open
@@ -312,59 +316,79 @@ public class GameLogic {
             return false;
         }
 
+        //if the input direction is northwest, search diagonally up and left
         else if(direction.equals("northwest")){
+            //to search diagonally up and left, the row and column pointer decrease starting from the row & column the piece was placed.
             int rowPointer = row;
             int colPointer = col;
-
+            //keep searching left until the tile has the opposite piece, is empty, or the end of the board is reached.
             while(rowPointer > 0 && colPointer > 0 && pieces[rowPointer][colPointer] == referencePiece){
+                //advance to the tile diagonally up and left
                 rowPointer--;
                 colPointer--;
             }
+            //if the tile stopped at is empty, this means the group in the given direction is open
             if(pieces[rowPointer][colPointer] == 0){
                 return true;
             }
+            //otherwise, the group is not open in the given direction either because its end is touching the boundary or is touching a different piece.
             return false;
         }
 
+        //if the input direction is northeast, search diagonally up and right
         else if(direction.equals("northeast")){
+            //to search diagonally up and right, the row pointer decreases while the column pointer increases, starting from the row & column the piece was placed.
             int rowPointer = row;
             int colPointer = col;
-
+            //keep searching diagonally up and right until the tile has the opposite piece, is empty, or the end of the board is reached.
             while(rowPointer > 0 && colPointer < pieces[rowPointer].length - 1 && pieces[rowPointer][colPointer] == referencePiece){
+                //advance to the tile diagonally up and right
                 rowPointer--;
                 colPointer++;
             }
+            //if the tile stopped at is empty, this means the group in the given direction is open
             if(pieces[rowPointer][colPointer] == 0){
                 return true;
             }
+            //otherwise, the group is not open in the given direction either because its end is touching the boundary or is touching a different piece.
             return false;
         }
 
+        //if the input direction is southwest, search diagonally down and left
         else if(direction.equals("southwest")){
+            //to search diagonally down and left, the row pointer increases while the column pointer decreases, starting from the row & column the piece was played.
             int rowPointer = row;
             int colPointer = col;
-
+            //keep searching diagonally down and left until the tile has the opposite piece, is empty, or the end of the board is reached.
             while(rowPointer < pieces.length - 1  && colPointer > 0 && pieces[rowPointer][colPointer] == referencePiece){
+                //advance to the tile diagonally down and left
                 rowPointer ++;
                 colPointer --;
             }
+            //if the tile stopped at is empty, this means the group in the given direction is open
             if(pieces[rowPointer][colPointer] == 0){
                 return true;
             }
+            //otherwise, the group is not open in the given direction either because its end is touching the boundary or is touching a different piece.
             return false;
         }
 
+        //if the input direction is southeast, search diagonally down and right.
         else if(direction.equals("southeast")){
+            //to search diagonally down and right, the row and column pointer increases, starting from the row & column of the piece played.
             int rowPointer = row;
             int colPointer = col;
-
+            //keep searching diagonally down and right until the tile has the opposite piece, is empty, or the end of the board is reached.
             while(rowPointer < pieces.length - 1 && colPointer < pieces[rowPointer].length - 1 && pieces[rowPointer][colPointer] == referencePiece){
+                //advance to the tile diagonally down and right
                 rowPointer ++;
                 colPointer ++;
             }
+            //if the tile stopped at is empty, this means the group in the given direction is open.
             if(pieces[rowPointer][colPointer] == 0){
                 return true;
             }
+            //otherwise, the group is not open in the given direction either because its end is touching the boundary or is touching a different piece.
             return false;
         }
 
