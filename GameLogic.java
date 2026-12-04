@@ -9,115 +9,6 @@ public class GameLogic {
     private final String[] directions = {"north", "south", "west", "east", "southeast", "northwest", "southwest", "northeast"};
 
     /**
-     * Checks to see if a player has won (placed a piece that yields the exact winning amount of same color stones in a straight line)
-     * @param pieces the integer 2D array version of the game board. 0 being an empty tile, 1 being a black stone is there, and 2 being a white stone is there
-     * @param row the row of the game board the user clicked on
-     * @param col the column of the game board the user clicked on
-     * @param targetStreak the amount of same color stones in a straight line required to win.
-     * @return true if there are exactly the winning amount of same color stones in a straight line and false otherwise
-     */
-    public boolean hasExactConsecutiveTiles(int[][] pieces, int row, int col, int targetStreak) {
-        //cycle through the array of directions.
-        //Since the array of directions have direct opposite directions next to each other, we can run them in pairs and increment the loop by two.
-        for(int i = 0; i < directions.length; i += 2) {
-            //add up the number of same color stones in a straight line from the two direct opposite directions and subtract one (the starting piece is double counted)
-            //if the number of same color stones in a straight line are equal to the amount in a straight line needed to win
-            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak){
-                //check to see if there is an overline (the move doesn't exceed the amount in a straight line needed to win)
-                if(!hasOverline(pieces,row,col,targetStreak)){
-                    //if the move didn't result in an overline, conclude the player got the winning requirement in a straight line.
-                    return true;
-                }
-
-            }
-        }
-        //otherwise, conclude the move did not reach the winning requirement need in a straight line
-        return false;
-    }
-
-    /**
-     * Checks to see if a piece a player played resulted in yielding more than the winning amount of same color stones in a straight line
-     * @param pieces the integer 2D array version of the game board. 0 being an empty tile, 1 being a black stone is there, and 2 being a white stone is there
-     * @param row the row of the game board the user clicked on
-     * @param col the column of the game board the user clicked on
-     * @param targetStreak the amount of same color stones in a straight line required to win
-     * @return true if there are more than the number of required winning amount of same color stones in a straight line
-     */
-    public boolean hasOverline(int[][] pieces, int row, int col, int targetStreak) {
-        //cycle through the array of directions.
-        //Since the array of directions have direct opposite directions next to each other, we can run them in pairs and increment the loop by two.
-        for(int i = 0; i < directions.length; i += 2) {
-            //add up the number of same color stones in a straight line from the two direct opposite directions and subtract one (the starting piece is double counted)
-            //if the number of same color stones in a straight line exceeds the amount in a straight line needed to win
-            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak + 1){
-                //conclude the move played is an overline
-                return true;
-            }
-        }
-        //otherwise, conclude that the piece played did not result in exceeding the amount in a straight line needed to win
-        return false;
-    }
-
-    /**
-     * Checks to see if a piece a player played results in two or more groups of one less than the amount needed to win in a row (by default this would be two groups of four in a row)
-     * @param pieces the integer 2D array version of the game board. 0 being an empty tile, 1 being a black stone is there, and 2 being a white stone is there
-     * @param row the row of the game board the user clicked on
-     * @param col the column of the game board the user clicked on
-     * @param targetStreak the amount of same color stones in a straight line required to win
-     * @return true if a piece played yields at least two or more groups of one less than the amount to win in a row and false otherwise
-     */
-    public boolean hasFourFour(int[][] pieces, int row, int col, int targetStreak) {
-        //keep track of how many groups of one less than the amount needed to win in a straight line are created (four by default) from the piece the player played.
-        int numberOfFours = 0;
-        //cycle through the array of directions.
-        //Since the array of directions have direct opposite directions next to each other, we can run them in pairs and increment the loop by two.
-        for(int i = 0; i < directions.length; i += 2) {
-            //add up the number of same color stones in a straight line from the two direct opposite directions and subtract one (the starting piece is double counted)
-            //if the number of same color stones in a straight line are equal to one less than the winning amount, increase the counter.
-            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak - 1){
-                numberOfFours ++;
-            }
-        }
-        //if there are more than two groups of one less needed to win, in a straight line, conclude the move played is a "four-four".
-        if(numberOfFours >= 2){
-            return true;
-        }
-        //otherwise, this move played is not a "four-four"
-        return false;
-    }
-
-    /**
-     * Checks to see if a piece a player played results in two or more groups of two less than the amount needed to win, and if both ends of the group are empty (by default this would be two open groups of three in a row)
-     * @param pieces the integer 2D array version of the game board. 0 being an empty tile, 1 being a black stone is there, and 2 being a white stone is there
-     * @param row the row of the game board the user clicked on
-     * @param col the column of the game board the user clicked on
-     * @param targetStreak the amount of same color stones in a straight line required to win
-     * @return true if the piece played results in two or more groups of two less the amount needed to win, where the ends of both groups are empty
-     */
-    public boolean hasThreeThree(int[][] pieces, int row, int col, int targetStreak) {
-        //make a counter of how many groups there are of two less than the amount needed to win, matching colors in a straight line
-        int numberOfOpenThrees = 0;
-        //cycle through the array of directions.
-        //Since the array of directions have direct opposite directions next to each other, we can run them in pairs and increment the loop by two.
-        for(int i = 0; i < directions.length; i += 2) {
-            //add up the number of same color stones in a straight line from the two direct opposite directions and subtract one (the starting piece is double counted)
-            //if the number of same color stones in a straight line are equal to two less than the winning amount, check to see if both ends of that group are empty.
-            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak - 2){
-                //if the end of the group is empty in both directions, increase the counter
-                if(isOpen(pieces,row,col,directions[i]) && isOpen(pieces,row,col,directions[i+1])){
-                    numberOfOpenThrees ++;
-                }
-            }
-        }
-        //if there are more than two groups of two less than the amount needed to win, in a straight line and are open ended, conclude this move is a "three-three"
-        if(numberOfOpenThrees >= 2){
-            return true;
-        }
-        //otherwise, this move is not a "three-three"
-        return false;
-    }
-
-    /**
      * Computes how many of the same colored piece are in a straight line from and including the piece the player just played.
      * @param pieces the integer 2D array version of the game board. 0 being an empty tile, 1 being a black stone is there, and 2 being a white stone is there
      * @param row the row of the game board the user clicked on
@@ -392,6 +283,115 @@ public class GameLogic {
             return false;
         }
 
+        return false;
+    }
+
+    /**
+     * Checks to see if a player has won (placed a piece that yields the exact winning amount of same color stones in a straight line)
+     * @param pieces the integer 2D array version of the game board. 0 being an empty tile, 1 being a black stone is there, and 2 being a white stone is there
+     * @param row the row of the game board the user clicked on
+     * @param col the column of the game board the user clicked on
+     * @param targetStreak the amount of same color stones in a straight line required to win.
+     * @return true if there are exactly the winning amount of same color stones in a straight line and false otherwise
+     */
+    public boolean hasExactConsecutiveTiles(int[][] pieces, int row, int col, int targetStreak) {
+        //cycle through the array of directions.
+        //Since the array of directions have direct opposite directions next to each other, we can run them in pairs and increment the loop by two.
+        for(int i = 0; i < directions.length; i += 2) {
+            //add up the number of same color stones in a straight line from the two direct opposite directions and subtract one (the starting piece is double counted)
+            //if the number of same color stones in a straight line are equal to the amount in a straight line needed to win
+            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak){
+                //check to see if there is an overline (the move doesn't exceed the amount in a straight line needed to win)
+                if(!hasOverline(pieces,row,col,targetStreak)){
+                    //if the move didn't result in an overline, conclude the player got the winning requirement in a straight line.
+                    return true;
+                }
+
+            }
+        }
+        //otherwise, conclude the move did not reach the winning requirement need in a straight line
+        return false;
+    }
+
+    /**
+     * Checks to see if a piece a player played resulted in yielding more than the winning amount of same color stones in a straight line
+     * @param pieces the integer 2D array version of the game board. 0 being an empty tile, 1 being a black stone is there, and 2 being a white stone is there
+     * @param row the row of the game board the user clicked on
+     * @param col the column of the game board the user clicked on
+     * @param targetStreak the amount of same color stones in a straight line required to win
+     * @return true if there are more than the number of required winning amount of same color stones in a straight line
+     */
+    public boolean hasOverline(int[][] pieces, int row, int col, int targetStreak) {
+        //cycle through the array of directions.
+        //Since the array of directions have direct opposite directions next to each other, we can run them in pairs and increment the loop by two.
+        for(int i = 0; i < directions.length; i += 2) {
+            //add up the number of same color stones in a straight line from the two direct opposite directions and subtract one (the starting piece is double counted)
+            //if the number of same color stones in a straight line exceeds the amount in a straight line needed to win
+            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak + 1){
+                //conclude the move played is an overline
+                return true;
+            }
+        }
+        //otherwise, conclude that the piece played did not result in exceeding the amount in a straight line needed to win
+        return false;
+    }
+
+    /**
+     * Checks to see if a piece a player played results in two or more groups of one less than the amount needed to win in a row (by default this would be two groups of four in a row)
+     * @param pieces the integer 2D array version of the game board. 0 being an empty tile, 1 being a black stone is there, and 2 being a white stone is there
+     * @param row the row of the game board the user clicked on
+     * @param col the column of the game board the user clicked on
+     * @param targetStreak the amount of same color stones in a straight line required to win
+     * @return true if a piece played yields at least two or more groups of one less than the amount to win in a row and false otherwise
+     */
+    public boolean hasFourFour(int[][] pieces, int row, int col, int targetStreak) {
+        //keep track of how many groups of one less than the amount needed to win in a straight line are created (four by default) from the piece the player played.
+        int numberOfFours = 0;
+        //cycle through the array of directions.
+        //Since the array of directions have direct opposite directions next to each other, we can run them in pairs and increment the loop by two.
+        for(int i = 0; i < directions.length; i += 2) {
+            //add up the number of same color stones in a straight line from the two direct opposite directions and subtract one (the starting piece is double counted)
+            //if the number of same color stones in a straight line are equal to one less than the winning amount, increase the counter.
+            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak - 1){
+                numberOfFours ++;
+            }
+        }
+        //if there are more than two groups of one less needed to win, in a straight line, conclude the move played is a "four-four".
+        if(numberOfFours >= 2){
+            return true;
+        }
+        //otherwise, this move played is not a "four-four"
+        return false;
+    }
+
+    /**
+     * Checks to see if a piece a player played results in two or more groups of two less than the amount needed to win, and if both ends of the group are empty (by default this would be two open groups of three in a row)
+     * @param pieces the integer 2D array version of the game board. 0 being an empty tile, 1 being a black stone is there, and 2 being a white stone is there
+     * @param row the row of the game board the user clicked on
+     * @param col the column of the game board the user clicked on
+     * @param targetStreak the amount of same color stones in a straight line required to win
+     * @return true if the piece played results in two or more groups of two less the amount needed to win, where the ends of both groups are empty
+     */
+    public boolean hasThreeThree(int[][] pieces, int row, int col, int targetStreak) {
+        //make a counter of how many groups there are of two less than the amount needed to win, matching colors in a straight line
+        int numberOfOpenThrees = 0;
+        //cycle through the array of directions.
+        //Since the array of directions have direct opposite directions next to each other, we can run them in pairs and increment the loop by two.
+        for(int i = 0; i < directions.length; i += 2) {
+            //add up the number of same color stones in a straight line from the two direct opposite directions and subtract one (the starting piece is double counted)
+            //if the number of same color stones in a straight line are equal to two less than the winning amount, check to see if both ends of that group are empty.
+            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak - 2){
+                //if the end of the group is empty in both directions, increase the counter
+                if(isOpen(pieces,row,col,directions[i]) && isOpen(pieces,row,col,directions[i+1])){
+                    numberOfOpenThrees ++;
+                }
+            }
+        }
+        //if there are more than two groups of two less than the amount needed to win, in a straight line and are open ended, conclude this move is a "three-three"
+        if(numberOfOpenThrees >= 2){
+            return true;
+        }
+        //otherwise, this move is not a "three-three"
         return false;
     }
 }
