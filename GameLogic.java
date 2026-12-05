@@ -327,7 +327,7 @@ public class GameLogic {
         for(int i = 0; i < directions.length; i += 2) {
             //add up the number of same color stones in a straight line from the two direct opposite directions and subtract one (the starting piece is double counted)
             //if the number of same color stones in a straight line exceeds the amount in a straight line needed to win
-            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak + 1){
+            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 >= targetStreak + 1){
                 //conclude the move played is an overline
                 return true;
             }
