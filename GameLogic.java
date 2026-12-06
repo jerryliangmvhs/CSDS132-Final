@@ -308,7 +308,6 @@ public class GameLogic {
         return false;
     }
 
-
     /**
      * Checks to see if a player has won (placed a piece that yields the exact winning amount of same color stones in a straight line)
      * @param pieces the integer 2D array version of the game board. 0 being an empty tile, 1 being a black stone is there, and 2 being a white stone is there
@@ -328,7 +327,7 @@ public class GameLogic {
         for(int i = 0; i < directions.length; i += 2) {
             //add up the number of same color stones in a straight line from the two direct opposite directions and subtract one (the starting piece is double counted)
             //if the number of same color stones in a straight line are exactly equal to the amount in a straight line needed to win
-            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak){
+            if(numberInLine(pieces, row, col, directions[i]) + numberInLine(pieces, row, col, directions[i+1]) - 1 == targetStreak){
                 return true;
             }
         }
@@ -352,7 +351,7 @@ public class GameLogic {
         for(int i = 0; i < directions.length; i += 2) {
             //add up the number of same color stones in a straight line from the two direct opposite directions and subtract one (the starting piece is double counted)
             //if the number of same color stones in a straight line are equal to one less than the winning amount, increase the counter.
-            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak - 1){
+            if(numberInLine(pieces, row, col, directions[i]) + numberInLine(pieces, row, col, directions[i+1]) - 1 == targetStreak - 1){
                 numberOfFours ++;
             }
         }
@@ -380,9 +379,9 @@ public class GameLogic {
         for(int i = 0; i < directions.length; i += 2) {
             //add up the number of same color stones in a straight line from the two direct opposite directions and subtract one (the starting piece is double counted)
             //if the number of same color stones in a straight line are equal to two less than the winning amount, check to see if both ends of that group are empty.
-            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak - 2){
+            if(numberInLine(pieces, row, col, directions[i]) + numberInLine(pieces, row, col, directions[i+1]) - 1 == targetStreak - 2){
                 //if the end of the group is empty in both directions, increase the counter
-                if(isOpen(pieces,row,col,directions[i]) && isOpen(pieces,row,col,directions[i+1])){
+                if(isOpen(pieces, row, col, directions[i]) && isOpen(pieces, row, col, directions[i+1])){
                     numberOfOpenThrees ++;
                 }
             }

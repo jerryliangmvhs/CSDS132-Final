@@ -82,7 +82,7 @@ public class Gomoku extends Application {
             //if two values are inputted, that will set the size of the game board
             //for example, java Gomoku 10 10 will make a board with 10 rows and 10 columns.
             //the program will check to see if the size entered is not too big and not too small
-            else if(inputs.size() == 2 && gameLogic.isValidConfiguration(5,Integer.parseInt(inputs.get(0)),Integer.parseInt(inputs.get(1)))){
+            else if(inputs.size() == 2 && gameLogic.isValidConfiguration(5, Integer.parseInt(inputs.get(0)), Integer.parseInt(inputs.get(1)))){
                 //set the number of rows to the first number entered in the command line
                 setBoardHeight(Integer.parseInt(inputs.get(0)));
                 //set the number of columns to the second number entered in the command line
@@ -93,7 +93,7 @@ public class Gomoku extends Application {
             //if three values are inputted, that will set the winning requirement AND the board size
             //for example, java Gomoku 6 13 13 will make a board of 13 rows and 13 columns and exactly 6 pieces in a straight line are needed to win.
             //the program will check to ensure the board size and winning requirement don't conflict with each other.
-            else if(inputs.size() == 3 && gameLogic.isValidConfiguration(Integer.parseInt(inputs.get(0)),Integer.parseInt(inputs.get(1)), Integer.parseInt(inputs.get(2)))){
+            else if(inputs.size() == 3 && gameLogic.isValidConfiguration(Integer.parseInt(inputs.get(0)), Integer.parseInt(inputs.get(1)), Integer.parseInt(inputs.get(2)))){
                 //set the win requirement to the first number entered in the command line
                 setWinRequirement(Integer.parseInt(inputs.get(0)));
                 //set the number of rows to the second number entered in the command line
@@ -141,15 +141,15 @@ public class Gomoku extends Application {
                 //make a new button for each element of the 2D array of buttons
                 displayPieces[row][col] = new Button();
                 //set an appropriate size to ensure the board fits on the screen
-                displayPieces[row][col].setMinSize(10,10);
-                displayPieces[row][col].setPrefSize(30,30);
-                displayPieces[row][col].setMaxSize(50,50);
+                displayPieces[row][col].setMinSize(10, 10);
+                displayPieces[row][col].setPrefSize(30, 30);
+                displayPieces[row][col].setMaxSize(50, 50);
                 //set the empty green background for each tile on the board
                 displayPieces[row][col].setBackground(emptySpace);
                 //give each button an event handler object GameMove so the game will respond to adding a piece
-                displayPieces[row][col].setOnAction(new GameMove(row,col));
+                displayPieces[row][col].setOnAction(new GameMove(row, col));
                 //add the button to the grid display. +1 is added to the end because start row & column starts at 1 instead of 0.
-                board.add(displayPieces[row][col],col+1,row+1);
+                board.add(displayPieces[row][col], col+1, row+1);
             }
         }
 
