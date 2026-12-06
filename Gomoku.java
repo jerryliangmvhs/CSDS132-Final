@@ -18,7 +18,7 @@ import java.util.List;
  */
 public class Gomoku extends Application {
     //represents the current turn, true is white's turn, and false is black's turn
-    private boolean turn = true;
+    private boolean isWhiteTurn = true;
     //the state of the game, initially false because no one has won yet.
     private boolean gameEnded = false;
     //the amount of same color pieces in a straight line needed to win
@@ -31,8 +31,8 @@ public class Gomoku extends Application {
     private final GameLogic gameLogic = new GameLogic();
     //game board of buttons visually displayed on the screen
     private Button[][] displayPieces;
-    //internal integer 2D array of the game board storing which tile and which piece occupies it (0 is empty, 1 is black, 2 is white)
-    private int[][] internalPieces;
+    //internal integer 2D array representation of the game board storing which tile and which piece occupies it (0 is empty, 1 is black, 2 is white)
+    private int[][] integerBoard;
     //game window opened on the desktop
     private Scene scene;
     //layout that holds the board and textbox
@@ -40,13 +40,13 @@ public class Gomoku extends Application {
     //grid layout that holds the display pieces
     private GridPane board;
     //background object representing an empty space (green tile)
-    private final Background emptySpace = new Background(new BackgroundFill(Color.GREEN, CornerRadii.EMPTY, new Insets(0.5)));
+    private Background emptySpace;
     //background object representing a black piece occupying a green tile
-    private final Background blackPiece = new Background(new BackgroundFill(Color.GREEN, CornerRadii.EMPTY, new Insets(0.5)), new BackgroundFill(Color.BLACK, new CornerRadii(20), new Insets(0.5)));
+    private Background blackPiece;
     //background object representing a white piece occupying a green tile
-    private final Background whitePiece = new Background(new BackgroundFill(Color.GREEN, CornerRadii.EMPTY, new Insets(0.5)), new BackgroundFill(Color.WHITE, new CornerRadii(20), new Insets(0.5)));
+    private Background whitePiece;
     //text box displayed at the bottom of the screen to display messages to the user.
-    private final TextField gameMessageTextField = new TextField("");
+    private TextField gameMessageTextField;
 
     /**
      * Opens the Gomoku game window, creates the game board and displays it
@@ -59,12 +59,20 @@ public class Gomoku extends Application {
         //obtain the inputs from the command line followed after Java Gomoku
         List<String> inputs = getParameters().getRaw();
 
+        //create the empty tile, black and white piece
+        emptySpace = new Background(new BackgroundFill(Color.GREEN, CornerRadii.EMPTY, new Insets(0.5)));
+        blackPiece = new Background(new BackgroundFill(Color.GREEN, CornerRadii.EMPTY, new Insets(0.5)), new BackgroundFill(Color.BLACK, new CornerRadii(20), new Insets(0.5)));
+        whitePiece = new Background(new BackgroundFill(Color.GREEN, CornerRadii.EMPTY, new Insets(0.5)), new BackgroundFill(Color.WHITE, new CornerRadii(20), new Insets(0.5)));
+
+        //create the text box at the bottom of the screen
+        gameMessageTextField = new TextField("");
+
         //game configuration depends on how many values are inputted.
         try{
             //if only one value is inputted, that will be the winning requirement.
             //For example, java Gomoku 5 means exactly 5 in a straight line are needed to win
             //the program will check to see if the winning requirement inputted is reasonable.
-            if(inputs.size() == 1 && isValidConfiguration(Integer.parseInt(inputs.get(0)),19,19)){
+            if(inputs.size() == 1 && gameLogic.isValidConfiguration(Integer.parseInt(inputs.get(0)),19,19)){
                 //set the board size to the default 19 x 19
                 setBoardHeight(19);
                 setBoardWidth(19);
@@ -74,7 +82,7 @@ public class Gomoku extends Application {
             //if two values are inputted, that will set the size of the game board
             //for example, java Gomoku 10 10 will make a board with 10 rows and 10 columns.
             //the program will check to see if the size entered is not too big and not too small
-            else if(inputs.size() == 2 && isValidConfiguration(5,Integer.parseInt(inputs.get(0)),Integer.parseInt(inputs.get(1)))){
+            else if(inputs.size() == 2 && gameLogic.isValidConfiguration(5,Integer.parseInt(inputs.get(0)),Integer.parseInt(inputs.get(1)))){
                 //set the number of rows to the first number entered in the command line
                 setBoardHeight(Integer.parseInt(inputs.get(0)));
                 //set the number of columns to the second number entered in the command line
@@ -85,7 +93,7 @@ public class Gomoku extends Application {
             //if three values are inputted, that will set the winning requirement AND the board size
             //for example, java Gomoku 6 13 13 will make a board of 13 rows and 13 columns and exactly 6 pieces in a straight line are needed to win.
             //the program will check to ensure the board size and winning requirement don't conflict with each other.
-            else if(inputs.size() == 3 && isValidConfiguration(Integer.parseInt(inputs.get(0)),Integer.parseInt(inputs.get(1)), Integer.parseInt(inputs.get(2)))){
+            else if(inputs.size() == 3 && gameLogic.isValidConfiguration(Integer.parseInt(inputs.get(0)),Integer.parseInt(inputs.get(1)), Integer.parseInt(inputs.get(2)))){
                 //set the win requirement to the first number entered in the command line
                 setWinRequirement(Integer.parseInt(inputs.get(0)));
                 //set the number of rows to the second number entered in the command line
@@ -117,7 +125,7 @@ public class Gomoku extends Application {
         //create the 2D array of buttons displayed on the screen
         displayPieces = new Button[getBoardHeight()][getBoardWidth()];
         //create the internal 2D integer array of the same size to represent the pieces and run through the calculations to validate every move.
-        internalPieces = new int[getBoardHeight()][getBoardWidth()];
+        integerBoard = new int[getBoardHeight()][getBoardWidth()];
         //make the base layout so the board and text box can be put inside it.
         gui = new BorderPane();
         //make the grid layout to hold the 2D array of buttons (tiles of the board)
@@ -129,7 +137,7 @@ public class Gomoku extends Application {
         for(int row = 0; row < displayPieces.length; row++) {
             for(int col = 0; col < displayPieces[row].length; col++) {
                 //give every single value of the integer array 0 (indicate the tile is empty)
-                internalPieces[row][col] = 0;
+                integerBoard[row][col] = 0;
                 //make a new button for each element of the 2D array of buttons
                 displayPieces[row][col] = new Button();
                 //set an appropriate size to ensure the board fits on the screen
@@ -169,33 +177,18 @@ public class Gomoku extends Application {
         Application.launch(args);
     }
 
-    /**
-     * Checks if the user set game configuration from the command line input is reasonable or not (e.g. the game board should be bigger than the amount needed to win)
-     * @param winRequirement amount needed in a straight line to win
-     * @param rows number of rows the board has
-     * @param columns number of columns the board has
-     * @return true if the board size is not too big (no larger than 25 x 25), the board size is bigger than the amount in a row needed to win, and the amount needed to win is not too small (at least 5 or higher)
-     */
-    public boolean isValidConfiguration(int winRequirement, int rows, int columns){
-        //the setup is considered reasonable if the size is at least 5x5 and less than 25x25
-        //additionally, the winning requirement is at least 5 in a straight line but less than the shorter side of the board.
-        if(rows <= 25 && columns <= 25 && rows >= winRequirement && columns >= winRequirement && winRequirement >= 5){
-            return true;
-        }
-        return false;
-    }
 
     /**
      * Switches the player. If the turn is set to true (it was black's turn), it will set to false (now white's turn), and vice versa.
      */
     public void switchPlayer() {
-        //if it was black's turn, switch to white's turn to play
-        if(turn) {
-            turn = false;
-        }
         //if it was white's turn, switch to black's turn to play
-        else if(!turn) {
-            turn = true;
+        if(isWhiteTurn) {
+            isWhiteTurn = false;
+        }
+        //if it was black's turn, switch to white's turn to play
+        else if(!isWhiteTurn) {
+            isWhiteTurn = true;
         }
     }
 
@@ -203,8 +196,17 @@ public class Gomoku extends Application {
      * Allow the program to retrieve whose turn it is
      * @return current player's turn: true if it's white's turn and false if it's black's turn
      */
-    public boolean getTurn() {
-       return turn;
+    public boolean getIsWhiteTurn() {
+       return isWhiteTurn;
+    }
+
+    /**
+     * Allow the program to set the turn to be the primary player (white)
+     * Method written for testing purposes only, the method to switch the player will be switchPlayer()
+     * @param whiteTurn true if white should go next and false otherwise
+     */
+    public void setWhiteTurn(boolean whiteTurn){
+        this.isWhiteTurn = whiteTurn;
     }
 
     /**
@@ -243,11 +245,19 @@ public class Gomoku extends Application {
      * Allow the program to retrieve the numerical form of the board in its current state
      * @return integer 2D array of the current game board state: element with 0 means empty, 1 means has black stone, and 2 means has white stone.
      */
-    public int[][] getInternalPieces() {
-        return internalPieces;
+    public int[][] getIntegerBoard() {
+        return integerBoard;
     }
 
     /**
+     * Helper method for getInternalPieces to test the functionality of the getInternalPieces() method
+     * @param integerBoard the integer 2D array representation of the game board
+     */
+    public void setIntegerBoard(int[][] integerBoard) {
+        this.integerBoard = integerBoard;
+    }
+
+    /** `
      * Allow the program to retrieve the number of same color stones needed in a straight line to win
      * @return number of same color stones in a straight line needed to win
      */
@@ -297,11 +307,11 @@ public class Gomoku extends Application {
 
     /**
      * Displays the winner at the bottom of the screen if someone has won
-     * @param turn true if white won and false if black has won. If no one won, this method is not called (another if-statement checks it)
+     * @param isWhiteTurn true if white won and false if black has won. If no one won, this method is not called (another if-statement checks it)
      */
-    public void displayWinner (boolean turn) {
+    public void displayWinner (boolean isWhiteTurn) {
         //if turn is true, it was white's turn and white is declared winner when this method is triggered
-        if(turn) {
+        if(isWhiteTurn) {
             getGameMessageTextField().setText("White won! Game Over.");
         }
         //if turn is false, it was black's turn and black is declared winner when this method is triggered
@@ -341,7 +351,7 @@ public class Gomoku extends Application {
             //update and store the button's row, column, and who went previously upon game start
             this.buttonRow = buttonRow;
             this.buttonCol = buttonCol;
-            previousTurn = Gomoku.this.getTurn();
+            previousTurn = Gomoku.this.getIsWhiteTurn();
         }
 
         /**
@@ -351,21 +361,21 @@ public class Gomoku extends Application {
          */
         public void handle(ActionEvent e) {
             //update who went previously, to accurately report who wins the game later.
-            previousTurn = Gomoku.this.getTurn();
+            previousTurn = Gomoku.this.getIsWhiteTurn();
             //obtain the button clicked
             Button buttonClicked = (Button)e.getSource();
             //obtain and sync the internal integer board data
-            int[][] internalPieces = Gomoku.this.getInternalPieces();
+            int[][] internalPieces = Gomoku.this.getIntegerBoard();
 
             //if the player clicks on an empty tile and no one has won yet
             if(buttonClicked.getBackground().equals(emptySpace) && !getGameEnded()){
                 //if it's black's turn
-                if(!Gomoku.this.getTurn()){
+                if(!Gomoku.this.getIsWhiteTurn()){
                     //update the integer array FIRST, 1 is black
                     internalPieces[buttonRow][buttonCol] = 1;
                 }
                 //if it's white's turn
-                else if(Gomoku.this.getTurn()){
+                else if(Gomoku.this.getIsWhiteTurn()){
                     //update the integer array FIRST, 2 is white
                     internalPieces[buttonRow][buttonCol] = 2;
                 }
@@ -393,20 +403,20 @@ public class Gomoku extends Application {
          */
         public boolean isValidMove(){
             //if a piece placed results in two or more open groups of two less than the winning requirement, and the game has not ended yet.
-            if(gameLogic.hasThreeThree(getInternalPieces(), buttonRow, buttonCol, getWinRequirement()) && !getGameEnded()){
+            if(gameLogic.hasThreeThree(getIntegerBoard(), buttonRow, buttonCol, getWinRequirement()) && !getGameEnded()){
                 //tell the user to place their piece somewhere else.
                 getGameMessageTextField().setText("A Three Three has been detected. Your piece has been removed; put your piece somewhere else.");
                 //set the piece in the internal integer array to be 0 (empty).
-                internalPieces[buttonRow][buttonCol] = 0;
+                getIntegerBoard()[buttonRow][buttonCol] = 0;
                 //conclude the move is not valid
                 return false;
             }
             //if a piece played results in two or more groups of one less than the winning requirement, and the game has not ended yet.
-            else if(gameLogic.hasFourFour(getInternalPieces(), buttonRow, buttonCol, getWinRequirement()) && !getGameEnded()){
+            else if(gameLogic.hasFourFour(getIntegerBoard(), buttonRow, buttonCol, getWinRequirement()) && !getGameEnded()){
                 //tell the user to place their piece somewhere else.
                 getGameMessageTextField().setText("A Four Four has been detected. Your piece has been removed; put your piece somewhere else.");
                 //set the piece in the internal integer array to be 0 (empty).
-                internalPieces[buttonRow][buttonCol] = 0;
+                getIntegerBoard()[buttonRow][buttonCol] = 0;
                 //conclude the move is not valid.
                 return false;
             }
@@ -414,7 +424,7 @@ public class Gomoku extends Application {
             //if a piece played results in at least the required number of pieces in a straight line to win, and the game has not ended yet
             //the program will double check to ensure there is no overline (ensure the amount needed in a straight line is not exceeded)
             //if the criteria is met, the game will stop and declare a winner.
-            else if(gameLogic.hasExactConsecutiveTiles(getInternalPieces(), buttonRow, buttonCol, getWinRequirement()) && !getGameEnded()){
+            else if(gameLogic.hasExactConsecutiveTiles(getIntegerBoard(), buttonRow, buttonCol, getWinRequirement()) && !getGameEnded()){
                 //end the game because someone has won
                 setGameEnded(true);
                 //display the winner based on who went previously (because the turn has switched right after).

@@ -8,6 +8,23 @@ public class GameLogic {
     /* Array of directions to search. Each direction next to each other in pairs are direct opposites (e.g. north and south are together, and west and east are together)*/
     private final String[] directions = {"north", "south", "west", "east", "southeast", "northwest", "southwest", "northeast"};
 
+
+    /**
+     * Checks if the user set game configuration from the command line input is reasonable or not (e.g. the game board should be bigger than the amount needed to win)
+     * @param winRequirement amount needed in a straight line to win
+     * @param rows number of rows the board has
+     * @param columns number of columns the board has
+     * @return true if the board size is not too big (no larger than 25 x 25), the board size is bigger than the amount in a row needed to win, and the amount needed to win is not too small (at least 5 or higher)
+     */
+    public boolean isValidConfiguration(int winRequirement, int rows, int columns){
+        //the setup is considered reasonable if the size is at least 5x5 and less than 25x25
+        //additionally, the winning requirement is at least 5 in a straight line but less than the shorter side of the board.
+        if(rows <= 25 && columns <= 25 && rows >= winRequirement && columns >= winRequirement && winRequirement >= 5){
+            return true;
+        }
+        return false;
+    }
+
     /**
      * Computes how many of the same colored piece are in a straight line from and including the piece the player just played.
      * @param pieces the integer 2D array version of the game board. 0 being an empty tile, 1 being a black stone is there, and 2 being a white stone is there
