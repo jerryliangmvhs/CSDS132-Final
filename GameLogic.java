@@ -127,7 +127,7 @@ public class GameLogic {
             }
         }
 
-        //if the input direction is north west, search diagonally up and left.
+        //if the input direction is northwest, search diagonally up and left.
         else if(direction.equals("northwest")){
             //set a row and column pointer to mark where to start searching (the position of the newly played piece)
             int rowPointer = row;
@@ -312,44 +312,21 @@ public class GameLogic {
      * @return true if there are exactly the winning amount of same color stones in a straight line and false otherwise
      */
     public boolean hasExactConsecutiveTiles(int[][] pieces, int row, int col, int targetStreak) {
-        //cycle through the array of directions.
-        //Since the array of directions have direct opposite directions next to each other, we can run them in pairs and increment the loop by two.
-        for(int i = 0; i < directions.length; i += 2) {
-            //add up the number of same color stones in a straight line from the two direct opposite directions and subtract one (the starting piece is double counted)
-            //if the number of same color stones in a straight line are equal to the amount in a straight line needed to win
-            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak){
-                //check to see if there is an overline (the move doesn't exceed the amount in a straight line needed to win)
-                if(!hasOverline(pieces,row,col,targetStreak)){
-                    //if the move didn't result in an overline, conclude the player got the winning requirement in a straight line.
-                    return true;
-                }
-
-            }
+        //if the input spot is empty (no piece played there)
+        if(pieces[row][col]==0){
+            //an empty spot does not count towards a winning amount in a straight line
+            return false;
         }
-        //otherwise, conclude the move did not reach the winning requirement need in a straight line
-        return false;
-    }
-
-    /**
-     * Checks to see if a piece a player played resulted in yielding more than the winning amount of same color stones in a straight line
-     * @param pieces the integer 2D array version of the game board. 0 being an empty tile, 1 being a black stone is there, and 2 being a white stone is there
-     * @param row the row of the game board the user clicked on
-     * @param col the column of the game board the user clicked on
-     * @param targetStreak the amount of same color stones in a straight line required to win
-     * @return true if there are more than the number of required winning amount of same color stones in a straight line
-     */
-    public boolean hasOverline(int[][] pieces, int row, int col, int targetStreak) {
         //cycle through the array of directions.
-        //Since the array of directions have direct opposite directions next to each other, we can run them in pairs and increment the loop by two.
+        //Since the array of directions has direct opposite directions next to each other, we can run them in pairs and increment the loop by two.
         for(int i = 0; i < directions.length; i += 2) {
             //add up the number of same color stones in a straight line from the two direct opposite directions and subtract one (the starting piece is double counted)
-            //if the number of same color stones in a straight line exceeds the amount in a straight line needed to win
-            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 >= targetStreak + 1){
-                //conclude the move played is an overline
+            //if the number of same color stones in a straight line are exactly equal to the amount in a straight line needed to win
+            if(numberInLine(pieces,row,col,directions[i]) + numberInLine(pieces,row,col,directions[i+1]) - 1 == targetStreak){
                 return true;
             }
         }
-        //otherwise, conclude that the piece played did not result in exceeding the amount in a straight line needed to win
+        //otherwise, conclude the move did not reach the winning requirement need in a straight line
         return false;
     }
 
