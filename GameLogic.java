@@ -31,9 +31,14 @@ public class GameLogic {
      * @param row the row of the game board the user clicked on
      * @param col the column of the game board the user clicked on
      * @param direction which way to search starting from the played piece's position. North, south, east, and west are the top, bottom, right, and left of the screen, respectively.
-     * @return the number of same color pieces there are in a straight line from a given direction starting from the placed piece.
+     * @return the number of same color pieces (not empty tiles) there are in a straight line from a given direction starting from the placed piece.
      */
     public int numberInLine(int[][] pieces, int row, int col, String direction){
+
+        //if the input tile is empty (no piece played there), return zero
+        if(pieces[row][col] == 0){
+            return 0;
+        }
         //make a counter of how many same color pieces are in a straight line in a given direction, starting from the position of the piece the player played.
         int numberInLine = 0;
         //stores the numerical value of the piece the player played. 1 is black and 2 is white. This is to ensure the pieces scanned in a direction match the newly played piece.
@@ -153,7 +158,7 @@ public class GameLogic {
      * @return true if there is an empty space on the end of a straight line of same colored pieces in the given direction and false otherwise.
      */
     public boolean isOpen(int[][] pieces, int row, int col, String direction){
-        //stores the numerical value of the piece the player played. 1 is black and 2 is white. This is to ensure the pieces scanned in a direction match the newly played piece.
+        //represents the numerical value of the piece the player played. 1 is black and 2 is white. This is to ensure the pieces scanned in a direction match the newly played piece.
         int referencePiece = pieces[row][col];
 
         //if the input direction is north, search straight up
@@ -302,6 +307,7 @@ public class GameLogic {
 
         return false;
     }
+
 
     /**
      * Checks to see if a player has won (placed a piece that yields the exact winning amount of same color stones in a straight line)

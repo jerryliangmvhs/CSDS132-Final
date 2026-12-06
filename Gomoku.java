@@ -321,16 +321,6 @@ public class Gomoku extends Application {
     }
 
     /**
-     * Checks to see if two tiles have matching backgrounds are not (if they have the same piece)
-     * @param piece1 first button to compare to
-     * @param piece2 second button to compare to
-     * @return true if the button have matching backgrounds and false otherwise
-     */
-    public boolean matchingBackgrounds (Button piece1, Button piece2) {
-        return piece1.getBackground().equals(piece2.getBackground());
-    }
-
-    /**
      * GameMove nested class handles all the clicks (user inputs) on the game and serves as a bridge between the GUI and the GameLogic class.
      * Communicates with the Game Logic class to validate the player's move and updates the game board after.
      */
